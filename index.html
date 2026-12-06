@@ -373,6 +373,8 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--gold); outl
 .love-list .row:last-child { border-bottom: 0; padding-bottom: 0; }
 
 /* 愛情小屋 */
+.watch-card { gap: 10px; } .watch-card a.label { color: var(--gold); text-decoration: none; }
+.watch-frame { width: 100%; height: 72vh; min-height: 480px; border: 1px solid var(--line); border-radius: 14px; background: #fff; }
 .house-hero { display: flex; align-items: center; gap: 18px; padding: 18px; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; }
 .house-hero svg { width: 108px; flex: 0 0 auto; height: auto; }
 .house-hero .pct { font-family: var(--f-display); font-size: 40px; line-height: 1; font-variant-numeric: tabular-nums; }
@@ -1338,6 +1340,16 @@ function planSection() {
   </section>`; }
 }
 
+/* ===== 工程追蹤：把 Notion「🏠 愛情小屋」的「工程追蹤網址」嵌進來（網址只在登入後從雲端拿，不放在公開的程式碼裡）===== */
+function watchSection() {
+  const u = HOUSE?.watch;
+  if (!u || !u.startsWith("https://")) return "";
+  return `<section class="sec watch-card">
+    <div class="sec-head"><h2>🏗️ 工程追蹤</h2><a class="label" href="${esc(u)}" target="_blank" rel="noopener">全螢幕開啟 ↗</a></div>
+    <iframe class="watch-frame" src="${esc(u)}" title="工程追蹤" loading="lazy" referrerpolicy="no-referrer"
+      sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox"></iframe>
+  </section>`;
+}
 function renderHouse() {
   const head = `<div class="hello"><small>我們的家</small><h1>愛情小屋</h1></div>`;
   if (HOUSE === undefined) return `${head}<div class="empty">正在讀取房貸設定…</div>`;
@@ -1352,7 +1364,7 @@ function renderHouse() {
     : m.thisMonth > 0 ? `<span class="pill">本月繳了一部分</span>` : `<span class="pill warn">本月還沒繳</span>`;
   const editBtn = `<button class="btn ghost" id="house-edit">${has(price) || has(monthly) ? "編輯房貸資料" : "填入房貸資料"}</button>`;
 
-  return `${head}${planSection()}
+  return `${head}${planSection()}${watchSection()}
   <div class="house-hero">${houseSvg(pct)}
     <div class="meta"><span class="label">還款進度</span>
       <span class="pct">${total ? (pct * 100).toFixed(1) : "—"}<small style="font-size:16px">%</small></span>

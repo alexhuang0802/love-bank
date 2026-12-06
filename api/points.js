@@ -269,6 +269,7 @@ export default async function handler(req, res) {
       }
       const page = await notion(`pages/${HOUSE_PAGE}`, 'GET');
       const house = Object.fromEntries(Object.entries(HOUSE_FIELDS).map(([k, name]) => [k, page.properties[name]?.number ?? null]));
+      house.watch = page.properties['工程追蹤網址']?.url ?? null;   // 工程追蹤網站（嵌在愛情小屋）
       return res.status(200).json({ house });
     }
 
