@@ -360,8 +360,8 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--gold); outl
 
 /* Tab bar */
 .tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; background: rgba(11,11,13,.92); backdrop-filter: blur(12px); border-top: 1px solid var(--line);
-  padding: 8px 18px calc(8px + env(safe-area-inset-bottom, 0px)); }
-.tabs nav { max-width: 440px; margin: 0 auto; display: grid; grid-template-columns: repeat(5, 1fr); }
+  padding: 8px 8px calc(8px + env(safe-area-inset-bottom, 0px)); }
+.tabs nav { max-width: 440px; margin: 0 auto; display: grid; grid-template-columns: repeat(6, 1fr); }
 .tabs button { white-space: nowrap; }
 
 /* 在一起第幾天 */
@@ -374,7 +374,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--gold); outl
 
 /* 愛情小屋 */
 .watch-card { gap: 10px; } .watch-card a.label { color: var(--gold); text-decoration: none; }
-.watch-frame { width: 100%; height: 72vh; min-height: 480px; border: 1px solid var(--line); border-radius: 14px; background: #fff; }
+.watch-frame { width: 100%; height: calc(100vh - 250px); min-height: 480px; border: 1px solid var(--line); border-radius: 14px; background: #fff; }
 .house-hero { display: flex; align-items: center; gap: 18px; padding: 18px; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; }
 .house-hero svg { width: 108px; flex: 0 0 auto; height: auto; }
 .house-hero .pct { font-family: var(--f-display); font-size: 40px; line-height: 1; font-variant-numeric: tabular-nums; }
@@ -499,6 +499,7 @@ input, textarea { width: 100%; background: var(--ink); border: 1px solid var(--l
   <button data-tab="history"><span class="t-ico">≡</span>交易紀錄</button>
   <button data-tab="stats"><span class="t-ico">◔</span>收支分析</button>
   <button data-tab="house"><span class="t-ico">⌂</span>愛情小屋</button>
+  <button data-tab="build"><span class="t-ico">▦</span>工程進度</button>
 </nav></div>
 
 <script>
@@ -1232,7 +1233,7 @@ async function loadHouse(force) {
     else HOUSE = JSON.parse(localStorage.getItem(HOUSE_LOCAL) || "{}");
   } catch (e) { HOUSE = HOUSE ?? {}; toast("房貸設定暫時讀不到"); }
   houseLoading = false;
-  if (tab === "house") render();
+  if (tab === "house" || tab === "build") render();
 }
 const has = v => v != null && v !== "" && Number.isFinite(Number(v)) && Number(v) > 0;
 const money = v => has(v) ? `<span class="cur">NT$</span>${fmt(Math.round(v))}` : `<span class="fresh">未填</span>`;
@@ -1345,10 +1346,15 @@ function watchSection() {
   const u = HOUSE?.watch;
   if (!u || !u.startsWith("https://")) return "";
   return `<section class="sec watch-card">
-    <div class="sec-head"><h2>🏗️ 工程追蹤</h2><a class="label" href="${esc(u)}" target="_blank" rel="noopener">全螢幕開啟 ↗</a></div>
+    <div class="sec-head"><h2>🏗️ 朗沐工程追蹤</h2><a class="label" href="${esc(u)}" target="_blank" rel="noopener">全螢幕開啟 ↗</a></div>
     <iframe class="watch-frame" src="${esc(u)}" title="工程追蹤" loading="lazy" referrerpolicy="no-referrer"
       sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox"></iframe>
   </section>`;
+}
+function renderBuild() {
+  const head = `<div class="hello"><small>朗沐 · 土城</small><h1>工程進度</h1></div>`;
+  if (HOUSE === undefined) return `${head}<div class="empty">正在讀取…</div>`;
+  return `${head}${watchSection() || `<div class="empty">還沒設定工程追蹤網址（Notion「🏠 愛情小屋」的「工程追蹤網址」）</div>`}`;
 }
 function renderHouse() {
   const head = `<div class="hello"><small>我們的家</small><h1>愛情小屋</h1></div>`;
@@ -1364,7 +1370,7 @@ function renderHouse() {
     : m.thisMonth > 0 ? `<span class="pill">本月繳了一部分</span>` : `<span class="pill warn">本月還沒繳</span>`;
   const editBtn = `<button class="btn ghost" id="house-edit">${has(price) || has(monthly) ? "編輯房貸資料" : "填入房貸資料"}</button>`;
 
-  return `${head}${planSection()}${watchSection()}
+  return `${head}${planSection()}
   <div class="house-hero">${houseSvg(pct)}
     <div class="meta"><span class="label">還款進度</span>
       <span class="pct">${total ? (pct * 100).toFixed(1) : "—"}<small style="font-size:16px">%</small></span>
@@ -1636,8 +1642,8 @@ function renderHistory() {
 }
 
 function render() {
-  $("#app").innerHTML = tab === "perks" ? renderGame() : tab === "history" ? renderHistory() : tab === "stats" ? renderStats() : tab === "house" ? renderHouse() : renderHome();
-  if (tab === "house") loadHouse();
+  $("#app").innerHTML = tab === "perks" ? renderGame() : tab === "history" ? renderHistory() : tab === "stats" ? renderStats() : tab === "house" ? renderHouse() : tab === "build" ? renderBuild() : renderHome();
+  if (tab === "house" || tab === "build") loadHouse();
   document.querySelectorAll("#tabs button").forEach(b => b.setAttribute("aria-current", b.dataset.tab === tab ? "page" : "false"));
   bindCardTilt();
   if (CUR_KEY) hydrateImages();
