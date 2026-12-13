@@ -39,7 +39,7 @@ export async function updatePrices(rows, headers) {
     try {
       const props = {};
       if (s.market.includes("美")) {
-        props["股價"] = { number: await yahooPrice(s.name) };
+        props["股價"] = { number: await yahooPrice(s.name.match(/[A-Za-z.\-]+$/)?.[0].toUpperCase() ?? s.name) };   // 名稱後面的英文就是代號（例：海妖STRC → STRC）
         fx ??= await usdRate();
         props["匯率"] = { number: fx.rate };
       } else {
