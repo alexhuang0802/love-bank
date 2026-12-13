@@ -73,6 +73,9 @@ const expense = expenseRaw
 const sum = a => a.reduce((s, t) => s + t.amount, 0);
 const cash = { income: sum(income), expense: -sum(expense) };
 cash.balance = cash.income - cash.expense;
+// 每個月的現金淨流入（所有收支，含投資、購屋；不分有沒有分類）→ 網銀用「現在現金 − 之後各月淨流入」算出某月底的現金，補記的帳也會算進去
+const cashNet = {};
+for (const t of [...income, ...expense]) if (t.date) { const k = t.date.slice(0, 7); cashNet[k] = (cashNet[k] ?? 0) + t.amount; }
 
 const stocks = stockRaw
   .map(({ properties: p }) => {
@@ -236,7 +239,7 @@ for (const r of plan) delete r.id;
 const txns = recent.map(({ id, ...t }) => t);
 const data = {
   updatedAt: new Date().toISOString(), fundName: "❤️❤️基金",
-  cash, month, stocks, stockValue, total, txns,
+  cash, cashNet, month, stocks, stockValue, total, txns,
   stats: { byMonth }, imageIndex, photos, cardImg, cardImgs, perks, mortgage, anniversaries, plan,
 };
 

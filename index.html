@@ -1285,7 +1285,11 @@ function planSection() {
   // 購屋款（有記在 Notion 的購屋支出／房貸）加回來、計畫裡的其他收入扣掉，不算在存錢裡
   const startRow = byYm[ymOf(new Date(Date.UTC(Number(CHALLENGE_START.slice(0, 4)), Number(CHALLENGE_START.slice(5)) - 2, 1)))];
   const houseOf = k => HOUSE_TAGS.reduce((t, tag) => t + (bm[k]?.expense?.[tag] ?? 0), 0);
-  const startBal = startRow?.snap != null ? startRow.snap - (planUS ? 0 : startRow.snapUS ?? 0) : null;
+  // 開始前一個月底的資產：現金用「現在現金 − 之後各月的淨流入」倒推（月底後才補記的帳也算對），股票用當時同步記下的「月底股票」
+  const startCash = FUND.cashNet && FUND.cash ? FUND.cash.balance - Object.entries(FUND.cashNet).reduce((t, [k, v]) => t + (k >= CHALLENGE_START ? v : 0), 0) : null;
+  const startBal = startRow?.snap == null ? null
+    : startCash != null ? startCash + (planUS ? startRow.snapUS ?? 0 : 0)
+    : startRow.snap - (planUS ? 0 : startRow.snapUS ?? 0);
   const sumActual = startBal == null ? months.reduce((t, k) => t + (actualNet(bm, k) ?? 0), 0)
     : now - startBal + months.reduce((t, k) => t + houseOf(k) - (byYm[k]?.other ?? 0), 0);
   const sumExpect = months.reduce((t, k) => t + targetOf(k), 0);
